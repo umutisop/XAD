@@ -1,0 +1,455 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LATVERIA - Minimal Sosyal Medya</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font (Instagram benzeri temiz tipografi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome İkonları -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deepBlack: '#050505',
+            darkAnthracite: '#0d0f0d',
+            elevated: '#141714',
+            subtleBorder: '#1e241e',
+            doomGreen: '#39FF14',
+            doomGreenDark: '#2ecc10',
+            doomBubbleBg: '#0b1c09',
+            doomBubbleBorder: '#39FF1440'
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #020202;
+      color: #F3F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* İnce kaydırma çubukları */
+    .custom-scroll::-webkit-scrollbar {
+      width: 3px;
+      height: 3px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1e241e;
+      border-radius: 999px;
+    }
+
+    /* Yatay şerit kaydırma gizleme */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Yumuşak animasyonlar */
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-modal {
+      animation: fadeScale 0.18s ease-out forwards;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-msg {
+      animation: msgIn 0.16s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4">
+
+  <!-- Mobil Telefon Çerçevesi -->
+  <div class="relative w-full max-w-[400px] h-[100dvh] sm:h-[830px] bg-deepBlack sm:rounded-[34px] sm:border sm:border-subtleBorder flex flex-col overflow-hidden shadow-2xl">
+
+    <!-- ÜST BAR -->
+    <header id="app-header" class="shrink-0 h-14 px-4 bg-deepBlack border-b border-subtleBorder flex items-center justify-between z-20">
+      <div class="flex items-center gap-1.5">
+        <span id="header-title" class="text-[17px] font-bold tracking-tight text-white">lord.latveria</span>
+        <i class="fa-solid fa-chevron-down text-[10px] text-neutral-400"></i>
+      </div>
+      <div id="header-actions" class="flex items-center gap-2">
+        <!-- JS ile sekmeye göre güncellenir -->
+      </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="flex-1 relative overflow-hidden bg-deepBlack">
+
+      <!-- 1. SEKME: MESAJLAR (DM) -->
+      <section id="tab-messages" class="absolute inset-0 flex flex-col bg-deepBlack">
+        <!-- Liste Görünümü -->
+        <div id="chat-list-view" class="flex-1 flex flex-col overflow-y-auto custom-scroll">
+          <!-- Arama Çubuğu -->
+          <div class="px-4 pt-3 pb-2">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 text-xs"></i>
+              <input
+                id="chat-search-input"
+                type="text"
+                placeholder="Sohbetlerde ara"
+                class="w-full bg-darkAnthracite border border-subtleBorder text-sm text-white placeholder-neutral-500 rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:border-doomGreen/60 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Aktif Kullanıcılar Şeridi (Neon Yeşil Çevrimiçi Halkalı) -->
+          <div class="px-4 pt-2 pb-3 border-b border-subtleBorder/70">
+            <div id="active-users-strip" class="flex items-center gap-3.5 overflow-x-auto no-scrollbar">
+              <!-- JS ile doldurulacak -->
+            </div>
+          </div>
+
+          <!-- Mesajlar Başlık Satırı -->
+          <div class="px-4 py-2.5 flex items-center justify-between">
+            <span class="text-sm font-semibold text-white">Mesajlar</span>
+            <span id="unread-summary" class="text-xs font-medium text-doomGreen">2 yeni</span>
+          </div>
+
+          <!-- Sohbet Listesi -->
+          <div id="conversations-container" class="flex-1 divide-y divide-subtleBorder/50 pb-4">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+        <!-- Açık Sohbet Odası (Tam Ekran Thread) -->
+        <div id="chat-room-view" class="hidden absolute inset-0 flex flex-col bg-deepBlack z-20">
+          <!-- Sohbet Üst Çubuğu -->
+          <div class="shrink-0 h-14 px-3 bg-deepBlack border-b border-subtleBorder flex items-center gap-3">
+            <button id="back-to-chats" class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-darkAnthracite transition" aria-label="Geri">
+              <i class="fa-solid fa-arrow-left text-base"></i>
+            </button>
+            <div class="relative shrink-0">
+              <img id="active-chat-avatar" src="" alt="Avatar" class="w-9 h-9 rounded-full object-cover border border-subtleBorder" />
+              <span id="active-chat-online-dot" class="hidden absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-doomGreen border-2 border-deepBlack"></span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 id="active-chat-name" class="text-sm font-semibold text-white leading-tight truncate"></h3>
+              <p id="active-chat-status" class="text-[11px] text-neutral-400 leading-tight truncate"></p>
+            </div>
+          </div>
+
+          <!-- Mesaj Balonları -->
+          <div id="chat-messages-area" class="flex-1 overflow-y-auto custom-scroll px-3.5 py-4 space-y-2.5">
+            <!-- JS ile doldurulacak -->
+          </div>
+
+          <!-- Mesaj Gönderme Çubuğu -->
+          <form id="chat-send-form" class="shrink-0 px-3 py-2.5 bg-deepBlack border-t border-subtleBorder flex items-center gap-2">
+            <input
+              id="chat-message-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Mesaj yaz..."
+              class="flex-1 bg-darkAnthracite border border-subtleBorder focus:border-doomGreen/70 focus:outline-none rounded-full px-4 py-2.5 text-sm text-white placeholder-neutral-500 transition"
+            />
+            <button
+              type="submit"
+              class="shrink-0 px-4 py-2.5 rounded-full bg-doomGreen text-black text-xs font-bold hover:bg-doomGreenDark active:scale-95 transition"
+            >
+              Gönder
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 2. SEKME: PROFİL -->
+      <section id="tab-profile" class="absolute inset-0 hidden flex-col overflow-y-auto custom-scroll bg-deepBlack">
+        <!-- Profil Üst Bilgileri -->
+        <div class="px-4 pt-5 pb-4">
+          <div class="flex items-center justify-between gap-4">
+            <!-- Profil Fotoğrafı (Neon Yeşil Halka) -->
+            <div class="p-[2px] rounded-full border-2 border-doomGreen shrink-0">
+              <img
+                src="https://placehold.co/160x160/0d0f0d/39FF14?text=VD"
+                alt="Profil Fotoğrafı"
+                class="w-20 h-20 rounded-full object-cover bg-darkAnthracite"
+              />
+            </div>
+
+            <!-- 3 İstatistik: Canlı Gün Sayacı, Takipçi, Takip -->
+            <div class="flex-1 flex items-center justify-around text-center">
+              <div>
+                <div id="stat-days" class="text-base font-bold text-doomGreen leading-tight">1</div>
+                <div class="text-xs text-neutral-400">Gün</div>
+              </div>
+              <div>
+                <div class="text-base font-bold text-white leading-tight">14,2B</div>
+                <div class="text-xs text-neutral-400">Takipçi</div>
+              </div>
+              <div>
+                <div class="text-base font-bold text-white leading-tight">128</div>
+                <div class="text-xs text-neutral-400">Takip</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ad, Kullanıcı Adı ve Biyografi -->
+          <div class="mt-3.5">
+            <h2 id="profile-name" class="text-sm font-semibold text-white">Victor Von Doom</h2>
+            <p id="profile-handle" class="text-xs text-neutral-400 mt-0.5">@lord.latveria</p>
+            <p id="profile-bio" class="text-[13px] text-neutral-200 mt-1.5 leading-snug">
+              Sade ve karanlık. Sadece mesajlar ve seçilmiş kareler.
+            </p>
+          </div>
+
+          <!-- Profili Düzenle ve Profili Paylaş Butonları -->
+          <div class="mt-4 flex items-center gap-2">
+            <button
+              id="open-edit-profile-btn"
+              class="flex-1 py-2 rounded-lg bg-darkAnthracite border border-subtleBorder text-xs font-semibold text-white hover:border-doomGreen/60 active:scale-[0.99] transition"
+            >
+              Profili Düzenle
+            </button>
+            <button
+              id="share-profile-btn"
+              class="flex-1 py-2 rounded-lg bg-darkAnthracite border border-subtleBorder text-xs font-semibold text-white hover:border-doomGreen/60 active:scale-[0.99] transition"
+            >
+              Profili Paylaş
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ALT SABİT NAVİGASYON ÇUBUĞU (SADECE 2 SEKME: MESAJLAR & PROFİL) -->
+    <nav class="shrink-0 h-14 bg-deepBlack border-t border-subtleBorder flex items-center justify-around z-30">
+      <!-- 1. Mesajlar -->
+      <button data-tab="messages" class="nav-btn flex-1 h-full flex items-center justify-center text-doomGreen transition relative" aria-label="Mesajlar">
+        <div class="relative flex flex-col items-center">
+          <i class="fa-regular fa-paper-plane text-[21px]"></i>
+          <span id="nav-unread-badge" class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-doomGreen text-black text-[10px] font-bold flex items-center justify-center">2</span>
+          <span class="nav-indicator w-1 h-1 rounded-full bg-doomGreen mt-1"></span>
+        </div>
+      </button>
+
+      <!-- 2. Profil -->
+      <button data-tab="profile" class="nav-btn flex-1 h-full flex items-center justify-center text-neutral-500 hover:text-white transition relative" aria-label="Profil">
+        <div class="flex flex-col items-center">
+          <i class="fa-regular fa-circle-user text-[22px]"></i>
+          <span class="nav-indicator hidden w-1 h-1 rounded-full bg-doomGreen mt-1"></span>
+        </div>
+      </button>
+    </nav>
+
+    <!-- YENİ SOHBET BAŞLAT MODALI -->
+    <div id="new-chat-modal" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="animate-modal w-full max-w-[340px] bg-darkAnthracite border border-subtleBorder rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-white">Yeni Sohbet</h3>
+          <button id="close-new-chat-modal" class="w-7 h-7 rounded-full text-neutral-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="new-chat-form" class="space-y-3">
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Kişi Adı veya Kullanıcı Adı</label>
+            <input
+              id="new-chat-name-input"
+              type="text"
+              required
+              placeholder="Örn: @selin.y"
+              class="w-full bg-deepBlack border border-subtleBorder focus:border-doomGreen/70 focus:outline-none rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-600"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">İlk Mesaj</label>
+            <input
+              id="new-chat-msg-input"
+              type="text"
+              required
+              placeholder="Merhaba!"
+              class="w-full bg-deepBlack border border-subtleBorder focus:border-doomGreen/70 focus:outline-none rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-600"
+            />
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="cancel-new-chat-btn" class="flex-1 py-2 rounded-lg bg-deepBlack border border-subtleBorder text-xs font-medium text-neutral-300 hover:text-white transition">
+              İptal
+            </button>
+            <button type="submit" class="flex-1 py-2 rounded-lg bg-doomGreen text-black text-xs font-bold hover:bg-doomGreenDark transition">
+              Başlat
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PROFİLİ DÜZENLE MODALI -->
+    <div id="edit-profile-modal" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="animate-modal w-full max-w-[340px] bg-darkAnthracite border border-subtleBorder rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-white">Profili Düzenle</h3>
+          <button id="close-edit-modal" class="w-7 h-7 rounded-full text-neutral-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="edit-profile-form" class="space-y-3">
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Ad</label>
+            <input
+              id="edit-name-input"
+              type="text"
+              required
+              class="w-full bg-deepBlack border border-subtleBorder focus:border-doomGreen/70 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Kullanıcı Adı</label>
+            <input
+              id="edit-handle-input"
+              type="text"
+              required
+              class="w-full bg-deepBlack border border-subtleBorder focus:border-doomGreen/70 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Biyografi</label>
+            <textarea
+              id="edit-bio-input"
+              rows="3"
+              class="w-full bg-deepBlack border border-subtleBorder focus:border-doomGreen/70 focus:outline-none rounded-lg px-3 py-2 text-sm text-white resize-none"
+            ></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Başlangıç Tarihi (Gün Sayacı)</label>
+            <input
+              id="edit-start-date-input"
+              type="date"
+              class="w-full bg-deepBlack border border-subtleBorder focus:border-doomGreen/70 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
+            />
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="button" id="cancel-edit-btn" class="flex-1 py-2.5 rounded-lg bg-deepBlack border border-subtleBorder text-xs font-medium text-neutral-300 hover:text-white transition">
+              İptal
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-lg bg-doomGreen text-black text-xs font-bold hover:bg-doomGreenDark transition">
+              Kaydet
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- KISA BİLDİRİM (TOAST) -->
+    <div id="toast-box" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-elevated border border-doomGreen/60 text-doomGreen text-xs font-medium px-4 py-2 rounded-full whitespace-nowrap">
+      İşlem tamamlandı
+    </div>
+
+  </div>
+
+  <script>
+    /* ---------------------------------
+       UYGULAMA BAŞLANGIÇ TARİHİ & GÜN SAYACI
+    --------------------------------- */
+    // Örnek başlangıç tarihi (değiştirilebilir)
+    let APP_START_DATE = new Date('2026-10-01T00:00:00');
+
+    function updateDaysCounter() {
+      const now = new Date();
+      const diffMs = Math.max(0, now - APP_START_DATE);
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
+      document.getElementById('stat-days').textContent = diffDays;
+    }
+
+    /* ---------------------------------
+       UYGULAMA VERİLERİ (ÖRNEK)
+    --------------------------------- */
+    const conversations = [
+      {
+        id: 'c1',
+        name: 'Emre Kaya',
+        handle: '@emre.k',
+        avatar: 'https://placehold.co/120x120/0d0f0d/39FF14?text=EK',
+        unread: 2,
+        time: '19:28',
+        online: true,
+        messages: [
+          { from: 'them', text: 'Selam, yeni sade tasarım efsane olmuş.', time: '19:24' },
+          { from: 'me', text: 'Sağ olasın, sadece Mesajlar ve Profil bıraktım.', time: '19:26' },
+          { from: 'them', text: 'Neon yeşil de çok yakışmış.', time: '19:28' },
+          { from: 'them', text: 'Akşam yine konuşuruz!', time: '19:28' }
+        ]
+      },
+      {
+        id: 'c2',
+        name: 'Zeynep Aydın',
+        handle: '@zeynep.a',
+        avatar: 'https://placehold.co/120x120/0d0f0d/2ecc10?text=ZA',
+        unread: 0,
+        time: '17:45',
+        online: true,
+        messages: [
+          { from: 'them', text: 'Profildeki gün sayacı çok iyi fikirmiş.', time: '17:40' },
+          { from: 'me', text: 'Evet, uygulamanın başlangıcından beri sayıyor.', time: '17:45' }
+        ]
+      },
+      {
+        id: 'c3',
+        name: 'Kristoff Vernard',
+        handle: '@kristoff.v',
+        avatar: 'https://placehold.co/120x120/0b120b/39FF14?text=KV',
+        unread: 0,
+        time: 'Dün',
+        online: true,
+        messages: [
+          { from: 'me', text: 'Kayıtlar ve arşiv hazır.', time: 'Dün' },
+          { from: 'them', text: 'Harika, eline sağlık.', time: 'Dün' }
+        ]
+      },
+      {
+        id: 'c4',
+        name: 'Latveria Arşiv',
+        handle: '@latveria.arsiv',
+        avatar: 'https://placehold.co/120x120/0a100a/39FF14?text=LA',
+        unread: 0,
+        time: 'Pzt',
+        online: false,
+        messages: [
+          { from: 'them', text: 'Yeni kareler 3lü ızgaraya eklendi.', time: 'Pzt' }
+        ]
+      }
+    ];
+
+    const profilePosts = [
+      { id: 1, likes: 124, caption: 'Karanlık mod ve neon yeşil dokunuş.', img: 'https://placehold.co/500x500/0d0f0d/39FF14?text=01' },
+      { id: 2, likes: 89, caption: 'Minimal gece estetiği.', img: 'https://placehold.co/500x500/080a08/2ecc10?text=02' },
+      { id: 3, likes: 215, caption: 'Sadece gerekli olanlar.', img: 'https://placehold.co/500x500/0b140b/39FF14?text=03' },
+      { id: 4, likes: 162, caption: 'Siyah ve zümrüt dengesi.', img: 'https://placehold.co/500x500/0a0c0a/39FF14?text=04' },
+      { id: 5, likes: 94, caption: 'Latveria gecesi.', img: 'https://placehold.co/500x500/071207/2ecc10?text=05' },
+      { id: 6, likes: 310, caption: 'Sessiz ve net.', img: 'https://placehold.co/500x500/0d0f0d/39FF14?text=06' },
+      { id: 7, likes: 77, caption: 'Yeşil detay.', img: 'https://placehold.co/500x500/091409/39FF14?text=07' },
+      { id: 8, likes: 143, caption: 'Arşiv karesi.', img: 'https://placehold.co/500x500/0b0d0b/2ecc10?text=08' },
+      { id: 9, likes: 198, caption: 'Yeni başlangıç.', img: 'https://placehold.co/500x500/081108/39FF14?text=09' }
+    
